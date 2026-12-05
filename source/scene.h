@@ -44,6 +44,12 @@ struct VecPt
     double w;
 };
 
+struct PixelVP {
+    double x;
+    double y;
+    double depth;
+};
+
 struct Vertex
 {
     int id;
