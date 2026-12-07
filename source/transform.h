@@ -1,22 +1,34 @@
 #ifndef TRANSFORM_H
 #define TRANSFORM_H
 #include <array>
+#include "scene.h"
 
 typedef std::array<std::array<double, 4>, 4> Matrix4;
+inline constexpr double pi = 3.14159265358979323846;
 
-double dotProduct(const Param3D &, const Param3D &);
-Param3D crossProduct(const Param3D &, const Param3D &);
-Matrix4 multiplyMatrix(const Matrix4 &, const Matrix4 &);
-VecPt multiplyMatrixVecPt(const Matrix4 &, const VecPt &);
-Matrix4 getTranslationM4(const Translation &);
-Matrix4 getScalingM4(const Scaling &);
-Matrix4 getXRotationM4(const Rotation &);
-Matrix4 getYRotationM4(const Rotation &);
-Matrix4 getZRotationM4(const Rotation &);
-Matrix4 getCameraTfM4(const Camera &);
-Matrix4 getOrth2CvvM4(const Camera &);
-Matrix4 getP2CvvM4(const Camera &);
-void perspectiveDivide(VecPt &);
-PixelVP cvvToViewport(const Camera &, const VecPt &);
+double dotProduct(const Param3D &m1, const Param3D &m2);
+Param3D crossProduct(const Param3D &m1, const Param3D &m2);
+Param3D subtract(const Param3D &pt1, const Param3D &pt2);
+void normalize(Param3D &vec);
+Matrix4 getTranspose(const Matrix4 &m);
+Matrix4 multiplyMatrix(const Matrix4 &m1, const Matrix4 &m2);
+VecPt multiplyMatrixVecPt(const Matrix4 &tf, const VecPt &vp);
+Matrix4 getTranslationM4(const Translation &tr);
+Matrix4 getTranslationM4(double tx, double ty, double tz);
+Matrix4 getScalingM4(const Scaling &sc);
+Matrix4 getScalingM4(double sx, double sy, double sz);
+Matrix4 getXRotationM4(const Rotation &rt);
+Matrix4 getXRotationM4(double angle);
+Matrix4 getYRotationM4(const Rotation &rt);
+Matrix4 getYRotationM4(double angle);
+Matrix4 getZRotationM4(const Rotation &rt);
+Matrix4 getZRotationM4(double angle);
+Matrix4 getArbitraryRotation(const Rotation &rt);
+Matrix4 getArbitraryRotation(double angle, const Param3D &axis);
+Matrix4 getCameraTfM4(const Camera &cam);
+Matrix4 getOrth2CvvM4(const Camera &cam);
+Matrix4 getP2CvvM4(const Camera &cam);
+void perspectiveDivide(VecPt &vp);
+PixelVP cvvToViewport(const Camera &cam, const VecPt &vp);
 
 #endif

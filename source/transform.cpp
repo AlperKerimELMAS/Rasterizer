@@ -17,6 +17,30 @@ Param3D crossProduct(const Param3D &m1, const Param3D &m2)
         (m1.x * m2.y - m1.y * m2.x)};
 }
 
+Param3D subtract(const Param3D &pt1, const Param3D &pt2)
+{
+    return Param3D{pt1.x - pt2.x, pt1.y - pt2.y, pt1.z - pt2.z};
+}
+
+void normalize(Param3D &vec)
+{
+    double length = vec.x * vec.x + vec.y * vec.y + vec.z * vec.z;
+    double sqLength = std::sqrt(length);
+
+    vec.x /= sqLength;
+    vec.y /= sqLength;
+    vec.z /= sqLength;
+}
+
+Matrix4 getTranspose(const Matrix4 &m)
+{
+    Matrix4 result{};
+    for (int i = 0; i < 4; i++)
+        for (int j = 0; j < 4; j++)
+            result[j][i] = m[i][j];
+    return result;
+}
+
 // Multplication for 4x4 matrices
 Matrix4 multiplyMatrix(const Matrix4 &m1, const Matrix4 &m2)
 {
@@ -39,25 +63,35 @@ VecPt multiplyMatrixVecPt(const Matrix4 &tf, const VecPt &vp)
     return res;
 }
 
+Matrix4 getTranslationM4(double tx, double ty, double tz)
+{
+    return Matrix4{{{1, 0, 0, tx},
+                    {0, 1, 0, ty},
+                    {0, 0, 1, tz},
+                    {0, 0, 0, 1}}};
+}
+
 Matrix4 getTranslationM4(const Translation &tr)
 {
-    return Matrix4{{{1, 0, 0, tr.t.x},
-                    {0, 1, 0, tr.t.y},
-                    {0, 0, 1, tr.t.z},
+    return getTranslationM4(tr.t.x, tr.t.y, tr.t.z);
+}
+
+Matrix4 getScalingM4(double sx, double sy, double sz)
+{
+    return Matrix4{{{sx, 0, 0, 0},
+                    {0, sy, 0, 0},
+                    {0, 0, sz, 0},
                     {0, 0, 0, 1}}};
 }
 
 Matrix4 getScalingM4(const Scaling &sc)
 {
-    return Matrix4{{{sc.s.x, 0, 0, 0},
-                    {0, sc.s.y, 0, 0},
-                    {0, 0, sc.s.z, 0},
-                    {0, 0, 0, 1}}};
+    return getScalingM4(sc.s.x, sc.s.y, sc.s.z);
 }
 
-Matrix4 getXRotationM4(const Rotation &rt)
+Matrix4 getXRotationM4(double angle)
 {
-    double rad = rt.angle * (std::numbers::pi / 180.0);
+    double rad = angle * (pi / 180.0);
     double cosA = std::cos(rad);
     double sinA = std::sin(rad);
 
@@ -67,9 +101,14 @@ Matrix4 getXRotationM4(const Rotation &rt)
                     {0, 0, 0, 1}}};
 }
 
-Matrix4 getYRotationM4(const Rotation &rt)
+Matrix4 getXRotationM4(const Rotation &rt)
 {
-    double rad = rt.angle * (std::numbers::pi / 180.0);
+    return getXRotationM4(rt.angle);
+}
+
+Matrix4 getYRotationM4(double angle)
+{
+    double rad = angle * (pi / 180.0);
     double cosA = std::cos(rad);
     double sinA = std::sin(rad);
 
@@ -79,9 +118,14 @@ Matrix4 getYRotationM4(const Rotation &rt)
                     {0, 0, 0, 1}}};
 }
 
-Matrix4 getZRotationM4(const Rotation &rt)
+Matrix4 getYRotationM4(const Rotation &rt)
 {
-    double rad = rt.angle * (std::numbers::pi / 180.0);
+    return getYRotationM4(rt.angle);
+}
+
+Matrix4 getZRotationM4(double angle)
+{
+    double rad = angle * (pi / 180.0);
     double cosA = std::cos(rad);
     double sinA = std::sin(rad);
 
@@ -89,6 +133,55 @@ Matrix4 getZRotationM4(const Rotation &rt)
                     {sinA, cosA, 0, 0},
                     {0, 0, 1, 0},
                     {0, 0, 0, 1}}};
+}
+
+Matrix4 getZRotationM4(const Rotation &rt)
+{
+    return getZRotationM4(rt.angle);
+}
+
+Matrix4 getArbitraryRotation(double angle, const Param3D &axis)
+{
+    Param3D u = axis;
+    normalize(u);
+    double absUx = std::abs(u.x);
+    double absUy = std::abs(u.y);
+    double absUz = std::abs(u.z);
+    int minIndex = (absUx <= absUy && absUx <= absUz) ? 0 : ((absUy <= absUz) ? 1 : 2);
+
+    Param3D v;
+    switch (minIndex)
+    {
+    case 0:
+        v.x = 0;
+        v.y = -u.z;
+        v.z = u.y;
+        break;
+    case 1:
+        v.y = 0;
+        v.x = -u.z;
+        v.z = u.x;
+        break;
+    case 2:
+        v.z = 0;
+        v.x = -u.y;
+        v.y = u.x;
+        break;
+    }
+    normalize(v);
+    Param3D w = crossProduct(u, v);
+
+    Matrix4 m{{{u.x, u.y, u.z, 0},
+               {v.x, v.y, v.z, 0},
+               {w.x, w.y, w.z, 0},
+               {0, 0, 0, 1}}};
+    Matrix4 mInv = getTranspose(m);
+    return multiplyMatrix(mInv, multiplyMatrix(getXRotationM4(angle), m));
+}
+
+Matrix4 getArbitraryRotation(const Rotation &rt)
+{
+    return getArbitraryRotation(rt.angle, rt.axis);
 }
 
 Matrix4 getCameraTfM4(const Camera &cam)
