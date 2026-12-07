@@ -2,7 +2,6 @@
 #include "scene.h"
 #include <array>
 #include <cmath>
-#include <numbers>
 
 double dotProduct(const Param3D &m1, const Param3D &m2)
 {
@@ -27,6 +26,9 @@ void normalize(Param3D &vec)
     double length = vec.x * vec.x + vec.y * vec.y + vec.z * vec.z;
     double sqLength = std::sqrt(length);
 
+    if(sqLength == 0)
+        return;
+        
     vec.x /= sqLength;
     vec.y /= sqLength;
     vec.z /= sqLength;
