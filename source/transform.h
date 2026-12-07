@@ -8,7 +8,7 @@ inline constexpr double pi = 3.14159265358979323846;
 
 double dotProduct(const Param3D &m1, const Param3D &m2);
 Param3D crossProduct(const Param3D &m1, const Param3D &m2);
-Param3D subtract(const Param3D &pt1, const Param3D &pt2);
+Param3D subtract3D(const Param3D &pt1, const Param3D &pt2);
 void normalize(Param3D &vec);
 Matrix4 getTranspose(const Matrix4 &m);
 Matrix4 multiplyMatrix(const Matrix4 &m1, const Matrix4 &m2);

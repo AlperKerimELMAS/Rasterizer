@@ -16,7 +16,7 @@ Param3D crossProduct(const Param3D &m1, const Param3D &m2)
         (m1.x * m2.y - m1.y * m2.x)};
 }
 
-Param3D subtract(const Param3D &pt1, const Param3D &pt2)
+Param3D subtract3D(const Param3D &pt1, const Param3D &pt2)
 {
     return Param3D{pt1.x - pt2.x, pt1.y - pt2.y, pt1.z - pt2.z};
 }
