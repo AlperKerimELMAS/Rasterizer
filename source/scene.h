@@ -53,6 +53,11 @@ struct PixelVP
     RGB color;
 };
 
+struct DepthBuffer {
+    RGB color;
+    double depth;
+};
+
 struct Vertex
 {
     int id;

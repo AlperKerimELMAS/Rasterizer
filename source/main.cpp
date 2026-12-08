@@ -5,6 +5,7 @@
 #include "output.h"
 #include "transform.h"
 #include "clipping_culling.h"
+#include "rasterize.h"
 
 int main(int argc, char *argv[])
 {
@@ -20,14 +21,22 @@ int main(int argc, char *argv[])
 
     for (const Camera &cam : mainScene.cameras)
     {
-        std::vector<RGB> colors(cam.horRes * cam.verRes);
-        for(RGB& color : colors)
+        std::vector<DepthBuffer> buffer(cam.horRes * cam.verRes);
+
+        // Initialize buffer
+        for (DepthBuffer &node : buffer)
+        {
+            node.color = mainScene.bgColor;
+            node.depth = 1.0;
+        }
+
+        /*
+        for (RGB &color : colors)
             color = mainScene.bgColor;
-        
-        
-        
+
         valueCorrection(colors);
-        output(colors, cam.outName, cam.horRes, cam.verRes);
+        output(colors, cam.outName, cam.horRes, cam.verRes); 
+        */
     }
 
     return 0;
