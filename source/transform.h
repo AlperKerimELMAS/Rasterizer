@@ -5,7 +5,12 @@
 
 typedef std::array<std::array<double, 4>, 4> Matrix4;
 inline constexpr double pi = 3.14159265358979323846;
+inline constexpr Matrix4 identityMatrix = {{{1, 0, 0, 0},
+                                            {0, 1, 0, 0},
+                                            {0, 0, 1, 0},
+                                            {0, 0, 0, 1}}};
 
+VecPt vertex2pt(const Vertex &vec);
 Matrix4 getTranspose(const Matrix4 &m);
 Matrix4 multiplyMatrix(const Matrix4 &m1, const Matrix4 &m2);
 VecPt multiplyMatrixVecPt(const Matrix4 &tf, const VecPt &vp);

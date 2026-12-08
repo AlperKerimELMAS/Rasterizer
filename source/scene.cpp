@@ -33,6 +33,11 @@ Param3D subtract3D(const Param3D &pt1, const Param3D &pt2)
     return Param3D{pt1.x - pt2.x, pt1.y - pt2.y, pt1.z - pt2.z};
 }
 
+Param3D scaleParam(const Param3D &p, double x)
+{
+    return Param3D{p.x * x, p.y * x, p.z * x};
+}
+
 void normalize(Param3D &vec)
 {
     double length = vec.x * vec.x + vec.y * vec.y + vec.z * vec.z;

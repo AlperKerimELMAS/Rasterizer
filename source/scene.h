@@ -53,7 +53,8 @@ struct PixelVP
     RGB color;
 };
 
-struct DepthBuffer {
+struct DepthBuffer
+{
     RGB color;
     double depth;
 };
@@ -153,6 +154,7 @@ struct Scene
 RGB rgbAdd(const RGB &r1, const RGB &r2);
 RGB rgbSubtract(const RGB &r1, const RGB &r2);
 RGB rgbScale(const RGB &r, double x);
+Param3D scaleParam(const Param3D &p, double x);
 double dotProduct(const Param3D &m1, const Param3D &m2);
 Param3D crossProduct(const Param3D &m1, const Param3D &m2);
 Param3D subtract3D(const Param3D &pt1, const Param3D &pt2);

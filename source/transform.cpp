@@ -3,6 +3,11 @@
 #include <array>
 #include <cmath>
 
+VecPt vertex2pt(const Vertex &vec)
+{
+    return VecPt{vec.pos.x, vec.pos.y, vec.pos.z, 1};
+}
+
 Matrix4 getTranspose(const Matrix4 &m)
 {
     Matrix4 result{};

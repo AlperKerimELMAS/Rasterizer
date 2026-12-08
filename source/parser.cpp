@@ -227,6 +227,12 @@ Camera SceneParser::parseCamera()
         if (!hasNext('}'))
             break;
     }
+    cam.u = crossProduct(cam.gaze, cam.v);
+    cam.v = crossProduct(cam.u, cam.gaze);
+    cam.w = scaleParam(cam.gaze, -1);
+    normalize(cam.u);
+    normalize(cam.v);
+    normalize(cam.w);
     return cam;
 }
 
@@ -628,10 +634,10 @@ Scene SceneParser::parseScene()
                 }
             }
         }
-        else 
+        else
             error("Unknown scene key");
-        
-        if(!hasNext('}'))
+
+        if (!hasNext('}'))
             break;
     }
 
