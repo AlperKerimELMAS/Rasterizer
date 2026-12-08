@@ -16,7 +16,8 @@ enum class InstanceType
     SOLID
 };
 
-enum class TransformationType {
+enum class TransformationType
+{
     TRANSLATION,
     SCALING,
     ROTATION
@@ -44,16 +45,24 @@ struct VecPt
     double w;
 };
 
-struct PixelVP {
+struct PixelVP
+{
     double x;
     double y;
     double depth;
+    RGB color;
 };
 
 struct Vertex
 {
     int id;
     Param3D pos;
+    RGB color;
+};
+
+struct ClipVertex
+{
+    VecPt pos;
     RGB color;
 };
 
@@ -89,7 +98,8 @@ struct Mesh
     std::vector<Triangle> triangles;
 };
 
-struct Transformation {
+struct Transformation
+{
     int id;
     TransformationType type;
 };
@@ -134,5 +144,13 @@ struct Scene
     std::vector<Mesh> meshes;
     std::vector<Instance> instances;
 };
+
+RGB rgbAdd(const RGB &r1, const RGB &r2);
+RGB rgbSubtract(const RGB &r1, const RGB &r2);
+RGB rgbScale(const RGB &r, double x);
+double dotProduct(const Param3D &m1, const Param3D &m2);
+Param3D crossProduct(const Param3D &m1, const Param3D &m2);
+Param3D subtract3D(const Param3D &pt1, const Param3D &pt2);
+void normalize(Param3D &vec);
 
 #endif
