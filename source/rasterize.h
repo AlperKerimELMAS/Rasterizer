@@ -7,5 +7,6 @@ void updateBuffer(std::vector<DepthBuffer> &buffer, int x, int y, const RGB &col
 void rasterizeLineXHelper(std::vector<DepthBuffer> &buffer, const PixelVP &p0, const PixelVP &p1, int horRes, int verRes);
 void rasterizeLineYHelper(std::vector<DepthBuffer> &buffer, const PixelVP &p0, const PixelVP &p1, int horRes, int verRes);
 void rasterizeLine(std::vector<DepthBuffer> &buffer, const PixelVP &p0, const PixelVP &p1, int horRes, int verRes);
+void rasterizeTriangle(std::vector<DepthBuffer> &buffer, const PixelVP &p0, const PixelVP &p1, const PixelVP &p2, int horRes, int verRes);
 
 #endif
