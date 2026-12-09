@@ -11,10 +11,10 @@
         Scene parseScene();
 
     private:
-        std::string filePath;
-        std::string text;
+        std::string filePath{};
+        std::string text{};
         int pos = 0;
-        int textSize;
+        int textSize = 0;
 
         [[noreturn]] void error(const std::string& msg);
         void skipWhitespace();
@@ -40,6 +40,5 @@
         Transformation parseTransformation();
         Instance parseInstance();
  };
-
 
 #endif

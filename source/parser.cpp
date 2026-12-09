@@ -1,10 +1,10 @@
 #include "parser.h"
-#include "scene.h"
 #include <cctype>
 #include <cstdlib>
 #include <fstream>
 #include <iostream>
 #include <sstream>
+#include "scene.h"
 
 SceneParser::SceneParser(const std::string &filePath) : filePath(filePath), pos(0), textSize(0) {}
 
@@ -49,7 +49,7 @@ bool SceneParser::hasNext(char closingCh)
         pos++;
         return false;
     }
-    error("Unexpected character");
+    error(std::string("Unexpected character ") + ch);
     return false;
 }
 
@@ -110,7 +110,6 @@ int SceneParser::parseInt()
 bool SceneParser::parseBool()
 {
     skipWhitespace();
-
     if (text.compare(pos, 4, "true") == 0)
     {
         pos += 4;
@@ -121,13 +120,12 @@ bool SceneParser::parseBool()
         pos += 5;
         return false;
     }
-
-    error("Expected true or false");
+    error("Expected boolean");
 }
 
 Param3D SceneParser::parseParam3D()
 {
-    Param3D p3D;
+    Param3D p3D{};
     expect('[');
     p3D.x = parseDouble();
     expect(',');
@@ -140,7 +138,7 @@ Param3D SceneParser::parseParam3D()
 
 RGB SceneParser::parseRGB()
 {
-    RGB rgb;
+    RGB rgb{};
     expect('[');
     rgb.red = parseDouble();
     expect(',');
@@ -159,7 +157,6 @@ void SceneParser::parseImagePlane(Camera &cam)
         pos++;
         return;
     }
-
     while (true)
     {
         std::string key = parseString();
@@ -182,7 +179,7 @@ void SceneParser::parseImagePlane(Camera &cam)
         else if (key == "verRes")
             cam.verRes = parseInt();
         else
-            error("Unknown imagePlane attribute");
+            error(std::string("Unknown imagePlane attribute ") + key);
 
         if (!hasNext('}'))
             break;
@@ -198,7 +195,6 @@ Camera SceneParser::parseCamera()
         pos++;
         return cam;
     }
-
     while (true)
     {
         std::string key = parseString();
@@ -245,7 +241,6 @@ Vertex SceneParser::parseVertex()
         pos++;
         return v;
     }
-
     while (true)
     {
         std::string key = parseString();
@@ -258,7 +253,7 @@ Vertex SceneParser::parseVertex()
         else if (key == "color")
             v.color = parseRGB();
         else
-            error("Unknown vertex key");
+            error(std::string("Unknown vertex key ") + key);
 
         if (!hasNext('}'))
             break;
@@ -275,7 +270,6 @@ Translation SceneParser::parseTranslation()
         pos++;
         return tr;
     }
-
     while (true)
     {
         std::string key = parseString();
@@ -286,7 +280,7 @@ Translation SceneParser::parseTranslation()
         else if (key == "value")
             tr.t = parseParam3D();
         else
-            error("Unknown translation key");
+            error(std::string("Unknown translation key ") + key);
 
         if (!hasNext('}'))
             break;
@@ -303,7 +297,6 @@ Scaling SceneParser::parseScaling()
         pos++;
         return sc;
     }
-
     while (true)
     {
         std::string key = parseString();
@@ -314,7 +307,7 @@ Scaling SceneParser::parseScaling()
         else if (key == "value")
             sc.s = parseParam3D();
         else
-            error("Unknown scaling key");
+            error(std::string("Unknown scaling key ") + key);
 
         if (!hasNext('}'))
             break;
@@ -331,7 +324,6 @@ Rotation SceneParser::parseRotation()
         pos++;
         return rt;
     }
-
     while (true)
     {
         std::string key = parseString();
@@ -344,7 +336,7 @@ Rotation SceneParser::parseRotation()
         else if (key == "axis")
             rt.axis = parseParam3D();
         else
-            error("Unknown rotation key");
+            error(std::string("Unknown rotation key ") + key);
 
         if (!hasNext('}'))
             break;
@@ -374,7 +366,6 @@ Mesh SceneParser::parseMesh()
         pos++;
         return m;
     }
-
     while (true)
     {
         std::string key = parseString();
@@ -398,7 +389,7 @@ Mesh SceneParser::parseMesh()
             }
         }
         else
-            error("Unknown mesh key");
+            error(std::string("Unknown mesh key ") + key);
 
         if (!hasNext('}'))
             break;
@@ -415,7 +406,6 @@ Transformation SceneParser::parseTransformation()
         pos++;
         return tf;
     }
-
     while (true)
     {
         std::string key = parseString();
@@ -433,10 +423,10 @@ Transformation SceneParser::parseTransformation()
             else if (type == "scaling")
                 tf.type = TransformationType::SCALING;
             else
-                error("Unknown transformation type");
+                error(std::string("Unknown transformation type ") + type);
         }
         else
-            error("Unknown transformation key");
+            error(std::string("Unknown transformation key ") + key);
 
         if (!hasNext('}'))
             break;
@@ -453,7 +443,6 @@ Instance SceneParser::parseInstance()
         pos++;
         return ins;
     }
-
     while (true)
     {
         std::string key = parseString();
@@ -484,7 +473,7 @@ Instance SceneParser::parseInstance()
             }
         }
         else
-            error("Unknown instance key");
+            error(std::string("Unknown instance key ") + key);
 
         if (!hasNext('}'))
             break;
@@ -532,7 +521,6 @@ Scene SceneParser::parseScene()
                 while (true)
                 {
                     scene.cameras.push_back(parseCamera());
-
                     if (!hasNext(']'))
                         break;
                 }
@@ -548,7 +536,6 @@ Scene SceneParser::parseScene()
                 while (true)
                 {
                     scene.vertices.push_back(parseVertex());
-
                     if (!hasNext(']'))
                         break;
                 }
@@ -564,7 +551,6 @@ Scene SceneParser::parseScene()
                 while (true)
                 {
                     scene.translations.push_back(parseTranslation());
-
                     if (!hasNext(']'))
                         break;
                 }
@@ -580,7 +566,6 @@ Scene SceneParser::parseScene()
                 while (true)
                 {
                     scene.scalings.push_back(parseScaling());
-
                     if (!hasNext(']'))
                         break;
                 }
@@ -596,7 +581,6 @@ Scene SceneParser::parseScene()
                 while (true)
                 {
                     scene.rotations.push_back(parseRotation());
-
                     if (!hasNext(']'))
                         break;
                 }
@@ -612,7 +596,6 @@ Scene SceneParser::parseScene()
                 while (true)
                 {
                     scene.meshes.push_back(parseMesh());
-
                     if (!hasNext(']'))
                         break;
                 }
@@ -628,18 +611,16 @@ Scene SceneParser::parseScene()
                 while (true)
                 {
                     scene.instances.push_back(parseInstance());
-
                     if (!hasNext(']'))
                         break;
                 }
             }
         }
         else
-            error("Unknown scene key");
+            error(std::string("Unknown scene key" ) + key);
 
         if (!hasNext('}'))
             break;
     }
-
     return scene;
 }
