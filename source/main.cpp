@@ -93,44 +93,28 @@ int main(int argc, char *argv[])
 
                 if (inst.type == InstanceType::WIREFRAME)
                 {
-                    // Changes should be made after all edges' call, using temps
-                    ClipVertex v1Base1{v1Pt, v1.color};
-                    ClipVertex v2Base1{v2Pt, v2.color};
-                    ClipVertex v2Base2{v2Pt, v2.color};
-                    ClipVertex v3Base2{v3Pt, v3.color};
-                    ClipVertex v1Base3{v1Pt, v1.color};
-                    ClipVertex v3Base3{v3Pt, v3.color};
-                    bool is12Visible = clipLine(v1Base1, v2Base1);
-                    bool is23Visible = clipLine(v2Base2, v3Base2);
-                    bool is31Visible = clipLine(v3Base3, v1Base3);
+                    // Passing 3 vertices but may get 6 different vertices after clipping
+                    // First param(0,1,2) = v_i, second parameter(1,2,0) = (v_i + 1) % 3
+                    ClipVertex array[3] = {{v1Pt, v1.color}, {v2Pt, v2.color}, {v3Pt, v3.color}};
+                    for (int i = 0; i < 3; i++)
+                    {
+                        int indexFirstVer = i;
+                        int indexSecondVer = (i + 1) % 3;
+                        ClipVertex a = array[indexFirstVer];
+                        ClipVertex b = array[indexSecondVer];
 
-                    perspectiveDivide(v1Base1.pos);
-                    perspectiveDivide(v2Base1.pos);
-                    perspectiveDivide(v2Base2.pos);
-                    perspectiveDivide(v3Base2.pos);
-                    perspectiveDivide(v1Base3.pos);
-                    perspectiveDivide(v3Base3.pos);
-
-                    PixelVP v11Vp = cvvToViewport(cam, v1Base1.pos);
-                    PixelVP v21Vp = cvvToViewport(cam, v2Base1.pos);
-                    PixelVP v22Vp = cvvToViewport(cam, v2Base2.pos);
-                    PixelVP v32Vp = cvvToViewport(cam, v3Base2.pos);
-                    PixelVP v13Vp = cvvToViewport(cam, v1Base3.pos);
-                    PixelVP v33Vp = cvvToViewport(cam, v3Base3.pos);
-
-                    v11Vp.color = v1Base1.color;
-                    v21Vp.color = v2Base1.color;
-                    v22Vp.color = v2Base2.color;
-                    v32Vp.color = v3Base2.color;
-                    v13Vp.color = v1Base3.color;
-                    v33Vp.color = v3Base3.color;
-
-                    if (is12Visible)
-                        rasterizeLine(buffer, v11Vp, v21Vp, cam.horRes, cam.verRes);
-                    if (is23Visible)
-                        rasterizeLine(buffer, v22Vp, v32Vp, cam.horRes, cam.verRes);
-                    if (is31Visible)
-                        rasterizeLine(buffer, v33Vp, v13Vp, cam.horRes, cam.verRes);
+                        // Clipping is made before perspective divide
+                        if (clipLine(a, b))
+                        {
+                            perspectiveDivide(a.pos);
+                            perspectiveDivide(b.pos);
+                            PixelVP aVp = cvvToViewport(cam, a.pos);
+                            PixelVP bVp = cvvToViewport(cam, b.pos);
+                            aVp.color = a.color;
+                            bVp.color = b.color;
+                            rasterizeLine(buffer, aVp, bVp, cam.horRes, cam.verRes);
+                        }
+                    }
                 }
                 else if (inst.type == InstanceType::SOLID)
                 {
