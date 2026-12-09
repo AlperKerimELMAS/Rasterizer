@@ -53,12 +53,11 @@ bool visible(double den, double num, double &t_e, double &t_l)
             t_l = t;
     }
     else if (num > 0) // den = 0, x0 = x1 and x_min > x0, line parallel to edge
-    {
         return false;
-    }
     return true;
 }
 
+// Before perspective divide, after other transformations
 bool clipLine(ClipVertex &v0, ClipVertex &v1)
 {
     double t_e = 0;

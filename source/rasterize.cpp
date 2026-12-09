@@ -18,7 +18,6 @@ void updateBuffer(std::vector<DepthBuffer> &buffer, int x, int y, const RGB &col
 
 void rasterizeLineXHelper(std::vector<DepthBuffer> &buffer, const PixelVP &p0, const PixelVP &p1, int horRes, int verRes)
 {
-    // Rounding x and y values
     int x0 = std::round(p0.x);
     int y0 = std::round(p0.y);
     int x1 = std::round(p1.x);
@@ -49,7 +48,6 @@ void rasterizeLineXHelper(std::vector<DepthBuffer> &buffer, const PixelVP &p0, c
 
 void rasterizeLineYHelper(std::vector<DepthBuffer> &buffer, const PixelVP &p0, const PixelVP &p1, int horRes, int verRes)
 {
-    // Rounding x and y values
     int x0 = std::round(p0.x);
     int y0 = std::round(p0.y);
     int x1 = std::round(p1.x);
@@ -71,7 +69,7 @@ void rasterizeLineYHelper(std::vector<DepthBuffer> &buffer, const PixelVP &p0, c
             x += step;
             d += 2 * ((y0 - y1) + step * (x1 - x0));
         }
-        else // choose E
+        else // choose N
             d += 2 * step * (x1 - x0);
         color = rgbAdd(color, dColor);
         depth += ddepth;
@@ -80,7 +78,6 @@ void rasterizeLineYHelper(std::vector<DepthBuffer> &buffer, const PixelVP &p0, c
 
 void rasterizeLine(std::vector<DepthBuffer> &buffer, const PixelVP &p0, const PixelVP &p1, int horRes, int verRes)
 {
-    // Rounding x and y values
     int x0 = std::round(p0.x);
     int y0 = std::round(p0.y);
     int x1 = std::round(p1.x);
@@ -144,7 +141,6 @@ void rasterizeTriangle(std::vector<DepthBuffer> &buffer, const PixelVP &p0, cons
             {
                 RGB color = rgbAdd(rgbScale(p0.color, alpha), rgbAdd(rgbScale(p1.color, beta), rgbScale(p2.color, (1 - alpha - beta))));
                 double depth = p0.depth * alpha + p1.depth * beta + p2.depth * (1 - alpha - beta);
-
                 updateBuffer(buffer, x, y, color, depth, horRes, verRes);
             }
             alpha += d_alphaX;

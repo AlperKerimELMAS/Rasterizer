@@ -4,8 +4,8 @@
 #include <string>
 #include "scene.h"
 
-void gammaCorrection(std::vector<RGB> &colors);
-void valueCorrection(std::vector<RGB> &colors);
-void output(const std::vector<RGB> &colors, const std::string &imageName, int horRes, int verRes);
+void gammaCorrection(std::vector<DepthBuffer> &buffer);
+void valueCorrection(std::vector<DepthBuffer> &buffer);
+void output(const std::vector<DepthBuffer> &buffer, const std::string &imageName, int horRes, int verRes);
 
 #endif

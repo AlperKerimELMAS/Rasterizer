@@ -24,7 +24,6 @@ Matrix4 multiplyMatrix(const Matrix4 &m1, const Matrix4 &m2)
     for (int i = 0; i < 4; i++)
         for (int j = 0; j < 4; j++)
             result[i][j] = m1[i][0] * m2[0][j] + m1[i][1] * m2[1][j] + m1[i][2] * m2[2][j] + m1[i][3] * m2[3][j];
-
     return result;
 }
 
@@ -135,14 +134,13 @@ Matrix4 getArbitraryRotation(double angle, const Param3D &axis)
         break;
     case 1:
         v.y = 0;
-        v.x = -u.z;
-        v.z = u.x;
+        v.z = -u.x;
+        v.x = u.z;
         break;
     case 2:
         v.z = 0;
         v.x = -u.y;
         v.y = u.x;
-        break;
     }
     normalize(v);
     Param3D w = crossProduct(u, v);
