@@ -9,8 +9,8 @@ bool backfaceCull(ProjectionType projType, const VecPt &v0, const VecPt &v1, con
     Param3D v1_param = {v1.x, v1.y, v1.z};
     Param3D v2_param = {v2.x, v2.y, v2.z};
 
-    Param3D vec01 = subtract3D(v1_param, v0_param);
-    Param3D vec02 = subtract3D(v2_param, v0_param);
+    Param3D vec01 = subtractParam(v1_param, v0_param);
+    Param3D vec02 = subtractParam(v2_param, v0_param);
     Param3D normalTriangle = crossProduct(vec01, vec02);
 
     if (projType == ProjectionType::PERSPECTIVE)

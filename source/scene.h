@@ -1,6 +1,5 @@
 #ifndef SCENE_H
 #define SCENE_H
-
 #include <string>
 #include <vector>
 
@@ -47,10 +46,10 @@ struct VecPt
 
 struct PixelVP
 {
+    RGB color;
     double x;
     double y;
     double depth;
-    RGB color;
 };
 
 struct DepthBuffer
@@ -61,9 +60,9 @@ struct DepthBuffer
 
 struct Vertex
 {
-    int id;
     Param3D pos;
     RGB color;
+    int id;
 };
 
 struct ClipVertex
@@ -74,21 +73,21 @@ struct ClipVertex
 
 struct Translation
 {
-    int id;
     Param3D t;
+    int id;
 };
 
 struct Scaling
 {
-    int id;
     Param3D s;
+    int id;
 };
 
 struct Rotation
 {
-    int id;
-    double angle;
     Param3D axis;
+    double angle;
+    int id;
 };
 
 struct Triangle
@@ -100,8 +99,8 @@ struct Triangle
 
 struct Mesh
 {
-    int id;
     std::vector<Triangle> triangles;
+    int id;
 };
 
 struct Transformation
@@ -112,21 +111,22 @@ struct Transformation
 
 struct Instance
 {
+    std::vector<Transformation> transformations;
     int id;
     int meshID;
     InstanceType type;
-    std::vector<Transformation> transformations;
 };
 
 struct Camera
 {
-    int id;
-    ProjectionType projectType;
     Param3D pos;
     Param3D gaze;
     Param3D u;
     Param3D v;
     Param3D w;
+    ProjectionType projectType;
+    std::string outName{};
+    int id;
     double left;
     double right;
     double top;
@@ -135,13 +135,10 @@ struct Camera
     double far;
     int horRes;
     int verRes;
-    std::string outName{};
 };
 
 struct Scene
 {
-    RGB bgColor;
-    bool cullingEnabled;
     std::vector<Camera> cameras;
     std::vector<Vertex> vertices;
     std::vector<Translation> translations;
@@ -149,6 +146,8 @@ struct Scene
     std::vector<Rotation> rotations;
     std::vector<Mesh> meshes;
     std::vector<Instance> instances;
+    RGB bgColor;
+    bool cullingEnabled;
 };
 
 RGB rgbAdd(const RGB &r1, const RGB &r2);
@@ -157,7 +156,7 @@ RGB rgbScale(const RGB &r, double x);
 Param3D scaleParam(const Param3D &p, double x);
 double dotProduct(const Param3D &m1, const Param3D &m2);
 Param3D crossProduct(const Param3D &m1, const Param3D &m2);
-Param3D subtract3D(const Param3D &pt1, const Param3D &pt2);
+Param3D subtractParam(const Param3D &pt1, const Param3D &pt2);
 void normalize(Param3D &vec);
 
 #endif

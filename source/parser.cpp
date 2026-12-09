@@ -1,5 +1,6 @@
 #include "parser.h"
 #include <cctype>
+#include <string>
 #include <cstdlib>
 #include <fstream>
 #include <iostream>
@@ -617,7 +618,7 @@ Scene SceneParser::parseScene()
             }
         }
         else
-            error(std::string("Unknown scene key" ) + key);
+            error(std::string("Unknown scene key") + key);
 
         if (!hasNext('}'))
             break;
