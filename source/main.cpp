@@ -10,7 +10,7 @@
 #include "rasterize.h"
 
 const bool SUPERSAMPLING_ON = true;
-const int SUPERSAMPLINGcoeff = 16;
+const int SUPERSAMPLINGcoeff = 4;
 
 int main(int argc, char *argv[])
 {
@@ -121,7 +121,7 @@ int main(int argc, char *argv[])
                             PixelVP bVp = cvvToViewport(cam, b.pos);
                             aVp.color = a.color;
                             bVp.color = b.color;
-                            rasterizeLine(buffer, aVp, bVp, cam.horRes, cam.verRes);
+                            rasterizeLine(buffer, aVp, bVp, cam.horRes, cam.verRes, SUPERSAMPLING_ON, SUPERSAMPLINGcoeff);
                         }
                     }
                 }

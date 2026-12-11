@@ -16,8 +16,20 @@ void updateBuffer(std::vector<DepthBuffer> &buffer, int x, int y, const RGB &col
     }
 }
 
-void rasterizeLineXHelper(std::vector<DepthBuffer> &buffer, const PixelVP &p0, const PixelVP &p1, int horRes, int verRes)
+void rasterizeLineXHelper(std::vector<DepthBuffer> &buffer, const PixelVP &p0, const PixelVP &p1, int horRes, int verRes, bool SUPERSAMPLING_ON, int SUPERSAMPLINGcoeff)
 {
+    if (SUPERSAMPLING_ON)
+    {
+        int belowOffset = -1;
+        int aboveOffset = 1;
+        for (int i = 1; i <= SUPERSAMPLINGcoeff - 1; i++)
+        {
+            int direction = (i % 2 == 0) ? aboveOffset++ : belowOffset--;
+            PixelVP temp1{p0.color, p0.x, p0.y + direction, p0.depth};
+            PixelVP temp2{p1.color, p1.x, p1.y + direction, p1.depth};
+            rasterizeLineXHelper(buffer, temp1, temp2, horRes, verRes, false, 1);
+        }
+    }
     int x0 = std::round(p0.x);
     int y0 = std::round(p0.y);
     int x1 = std::round(p1.x);
@@ -46,8 +58,20 @@ void rasterizeLineXHelper(std::vector<DepthBuffer> &buffer, const PixelVP &p0, c
     }
 }
 
-void rasterizeLineYHelper(std::vector<DepthBuffer> &buffer, const PixelVP &p0, const PixelVP &p1, int horRes, int verRes)
+void rasterizeLineYHelper(std::vector<DepthBuffer> &buffer, const PixelVP &p0, const PixelVP &p1, int horRes, int verRes, bool SUPERSAMPLING_ON, int SUPERSAMPLINGcoeff)
 {
+    if (SUPERSAMPLING_ON)
+    {
+        int leftOffset = -1;
+        int rightOffset = 1;
+        for (int i = 1; i <= SUPERSAMPLINGcoeff - 1; i++)
+        {
+            int direction = (i % 2 == 0) ? rightOffset++ : leftOffset--;
+            PixelVP temp1{p0.color, p0.x + direction, p0.y, p0.depth};
+            PixelVP temp2{p1.color, p1.x + direction, p1.y, p1.depth};
+            rasterizeLineYHelper(buffer, temp1, temp2, horRes, verRes, false, 1);
+        }
+    }
     int x0 = std::round(p0.x);
     int y0 = std::round(p0.y);
     int x1 = std::round(p1.x);
@@ -76,7 +100,7 @@ void rasterizeLineYHelper(std::vector<DepthBuffer> &buffer, const PixelVP &p0, c
     }
 }
 
-void rasterizeLine(std::vector<DepthBuffer> &buffer, const PixelVP &p0, const PixelVP &p1, int horRes, int verRes)
+void rasterizeLine(std::vector<DepthBuffer> &buffer, const PixelVP &p0, const PixelVP &p1, int horRes, int verRes, bool SUPERSAMPLING_ON, int SUPERSAMPLINGcoeff)
 {
     int x0 = std::round(p0.x);
     int y0 = std::round(p0.y);
@@ -89,16 +113,16 @@ void rasterizeLine(std::vector<DepthBuffer> &buffer, const PixelVP &p0, const Pi
     if (dy <= dx)
     { // <= 45 degrees, walk through X
         if (x0 <= x1)
-            rasterizeLineXHelper(buffer, p0, p1, horRes, verRes);
+            rasterizeLineXHelper(buffer, p0, p1, horRes, verRes, SUPERSAMPLING_ON, SUPERSAMPLINGcoeff);
         else
-            rasterizeLineXHelper(buffer, p1, p0, horRes, verRes);
+            rasterizeLineXHelper(buffer, p1, p0, horRes, verRes, SUPERSAMPLING_ON, SUPERSAMPLINGcoeff);
     }
     else
     { // > 45 degrees, walk thorugh Y
         if (y0 <= y1)
-            rasterizeLineYHelper(buffer, p0, p1, horRes, verRes);
+            rasterizeLineYHelper(buffer, p0, p1, horRes, verRes, SUPERSAMPLING_ON, SUPERSAMPLINGcoeff);
         else
-            rasterizeLineYHelper(buffer, p1, p0, horRes, verRes);
+            rasterizeLineYHelper(buffer, p1, p0, horRes, verRes, SUPERSAMPLING_ON, SUPERSAMPLINGcoeff);
     }
 }
 
@@ -126,7 +150,7 @@ void rasterizeTriangle(std::vector<DepthBuffer> &buffer, const PixelVP &p0, cons
     double alpha = (xMin * (y1 - y2) + yMin * (x2 - x1) + x1 * y2 - y1 * x2) / denum;
     double beta = (xMin * (y2 - y0) + yMin * (x0 - x2) + x2 * y0 - y2 * x0) / denum;
     double alphaPrev = alpha; // Previous row's first column's alpha
-    double betaPrev = beta;  // Previous row's first column's beta
+    double betaPrev = beta;   // Previous row's first column's beta
     double d_alphaX = (y1 - y2) / denum;
     double d_betaX = (y2 - y0) / denum;
     double d_alphaY = (x2 - x1) / denum;
