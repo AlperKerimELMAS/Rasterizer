@@ -157,6 +157,8 @@ Param3D scaleParam(const Param3D &p, double x);
 double dotProduct(const Param3D &m1, const Param3D &m2);
 Param3D crossProduct(const Param3D &m1, const Param3D &m2);
 Param3D subtractParam(const Param3D &pt1, const Param3D &pt2);
+DepthBuffer bufferAdd(const DepthBuffer &d1, const DepthBuffer &d2);
+DepthBuffer bufferScale(const DepthBuffer &d, double s);
 void normalize(Param3D &vec);
 
 #endif

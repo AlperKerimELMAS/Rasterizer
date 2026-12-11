@@ -9,6 +9,9 @@
 #include "clipping_culling.h"
 #include "rasterize.h"
 
+const bool SUPERSAMPLING_ON = true;
+const int SUPERSAMPLINGcoeff = 16;
+
 int main(int argc, char *argv[])
 {
     if (argc != 2)
@@ -22,8 +25,14 @@ int main(int argc, char *argv[])
     SceneParser parser(inputPath);
     Scene mainScene = parser.parseScene();
 
-    for (const Camera &cam : mainScene.cameras)
+    for (Camera &cam : mainScene.cameras)
     {
+        if (SUPERSAMPLING_ON)
+        {
+            cam.verRes *= SUPERSAMPLINGcoeff;
+            cam.horRes *= SUPERSAMPLINGcoeff;
+        }
+
         Matrix4 cameraTf = getCameraTfM4(cam);
         Matrix4 toCVV = (cam.projectType == ProjectionType::ORTHOGRAPHIC) ? getOrth2CvvM4(cam) : getP2CvvM4(cam);
 
@@ -132,6 +141,30 @@ int main(int argc, char *argv[])
                 }
             }
         }
+        if (SUPERSAMPLING_ON)
+        {
+            int originalHorRes = cam.horRes / SUPERSAMPLINGcoeff;
+            int originalVerRes = cam.verRes / SUPERSAMPLINGcoeff;
+            std::vector<DepthBuffer> originalBuffer(originalHorRes * originalVerRes);
+            double ssDivide = 1.0 / (SUPERSAMPLINGcoeff * SUPERSAMPLINGcoeff);
+            for (int y = 0; y < originalVerRes; y++)
+            {
+                for (int x = 0; x < originalHorRes; x++)
+                {
+                    DepthBuffer avg{};
+                    int notOrgIndex = SUPERSAMPLINGcoeff * (y * cam.horRes + x);
+
+                    for (int j = 0; j < SUPERSAMPLINGcoeff; j++)
+                        for (int k = 0; k < SUPERSAMPLINGcoeff; k++)
+                            avg = bufferAdd(avg, buffer[notOrgIndex + j * cam.horRes + k]);
+
+                    originalBuffer[y * originalHorRes + x] = bufferScale(avg, ssDivide);
+                }
+            }
+            buffer = originalBuffer;
+            cam.horRes = originalHorRes;
+            cam.verRes = originalVerRes;
+        }
         valueCorrection(buffer);
         output(buffer, cam.outName, cam.horRes, cam.verRes);
     }
@@ -140,6 +173,11 @@ int main(int argc, char *argv[])
     std::cout << std::fixed << std::setprecision(3);
     std::cout << "--------------------\n";
     std::cout << "Number of output(s): " << mainScene.cameras.size() << '\n';
+    if (SUPERSAMPLING_ON)
+        std::cout << "SuperSampling Anti-Aliasing (SSAA): " << (SUPERSAMPLINGcoeff * SUPERSAMPLINGcoeff) << "x\n";
+    else
+        std::cout << "SuperSampling Anti-Aliasing (SSAA): OFF\n";
+
     std::cout << "Elapsed time: " << elapsedTime << " second(s)\n";
     std::cout << "--------------------\n";
 

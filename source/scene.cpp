@@ -49,3 +49,13 @@ RGB rgbScale(const RGB &r, double s)
 {
     return RGB{r.red * s, r.green * s, r.blue * s};
 }
+
+DepthBuffer bufferAdd(const DepthBuffer &d1, const DepthBuffer &d2)
+{
+    return DepthBuffer{rgbAdd(d1.color, d2.color), d1.depth + d2.depth};
+}
+
+DepthBuffer bufferScale(const DepthBuffer &d, double s)
+{
+    return DepthBuffer{rgbScale(d.color, s), d.depth * s};
+}
