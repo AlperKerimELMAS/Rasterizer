@@ -16,13 +16,13 @@ void updateBuffer(std::vector<DepthBuffer> &buffer, int x, int y, const RGB &col
     }
 }
 
-void rasterizeLineXHelper(std::vector<DepthBuffer> &buffer, const PixelVP &p0, const PixelVP &p1, int horRes, int verRes, bool SUPERSAMPLING_ON, int SUPERSAMPLINGcoeff)
+void rasterizeLineXHelper(std::vector<DepthBuffer> &buffer, const PixelVP &p0, const PixelVP &p1, int horRes, int verRes, bool SSAA_ON, int SSAA_SCALE)
 {
-    if (SUPERSAMPLING_ON)
+    if (SSAA_ON)
     {
         int belowOffset = -1;
         int aboveOffset = 1;
-        for (int i = 1; i <= SUPERSAMPLINGcoeff - 1; i++)
+        for (int i = 1; i <= SSAA_SCALE - 1; i++)
         {
             int direction = (i % 2 == 0) ? aboveOffset++ : belowOffset--;
             PixelVP temp1{p0.color, p0.x, p0.y + direction, p0.depth};
@@ -58,13 +58,13 @@ void rasterizeLineXHelper(std::vector<DepthBuffer> &buffer, const PixelVP &p0, c
     }
 }
 
-void rasterizeLineYHelper(std::vector<DepthBuffer> &buffer, const PixelVP &p0, const PixelVP &p1, int horRes, int verRes, bool SUPERSAMPLING_ON, int SUPERSAMPLINGcoeff)
+void rasterizeLineYHelper(std::vector<DepthBuffer> &buffer, const PixelVP &p0, const PixelVP &p1, int horRes, int verRes, bool SSAA_ON, int SSAA_SCALE)
 {
-    if (SUPERSAMPLING_ON)
+    if (SSAA_ON)
     {
         int leftOffset = -1;
         int rightOffset = 1;
-        for (int i = 1; i <= SUPERSAMPLINGcoeff - 1; i++)
+        for (int i = 1; i <= SSAA_SCALE - 1; i++)
         {
             int direction = (i % 2 == 0) ? rightOffset++ : leftOffset--;
             PixelVP temp1{p0.color, p0.x + direction, p0.y, p0.depth};
@@ -100,7 +100,7 @@ void rasterizeLineYHelper(std::vector<DepthBuffer> &buffer, const PixelVP &p0, c
     }
 }
 
-void rasterizeLine(std::vector<DepthBuffer> &buffer, const PixelVP &p0, const PixelVP &p1, int horRes, int verRes, bool SUPERSAMPLING_ON, int SUPERSAMPLINGcoeff)
+void rasterizeLine(std::vector<DepthBuffer> &buffer, const PixelVP &p0, const PixelVP &p1, int horRes, int verRes, bool SSAA_ON, int SSAA_SCALE)
 {
     int x0 = std::round(p0.x);
     int y0 = std::round(p0.y);
@@ -113,16 +113,16 @@ void rasterizeLine(std::vector<DepthBuffer> &buffer, const PixelVP &p0, const Pi
     if (dy <= dx)
     { // <= 45 degrees, walk through X
         if (x0 <= x1)
-            rasterizeLineXHelper(buffer, p0, p1, horRes, verRes, SUPERSAMPLING_ON, SUPERSAMPLINGcoeff);
+            rasterizeLineXHelper(buffer, p0, p1, horRes, verRes, SSAA_ON, SSAA_SCALE);
         else
-            rasterizeLineXHelper(buffer, p1, p0, horRes, verRes, SUPERSAMPLING_ON, SUPERSAMPLINGcoeff);
+            rasterizeLineXHelper(buffer, p1, p0, horRes, verRes, SSAA_ON, SSAA_SCALE);
     }
     else
     { // > 45 degrees, walk thorugh Y
         if (y0 <= y1)
-            rasterizeLineYHelper(buffer, p0, p1, horRes, verRes, SUPERSAMPLING_ON, SUPERSAMPLINGcoeff);
+            rasterizeLineYHelper(buffer, p0, p1, horRes, verRes, SSAA_ON, SSAA_SCALE);
         else
-            rasterizeLineYHelper(buffer, p1, p0, horRes, verRes, SUPERSAMPLING_ON, SUPERSAMPLINGcoeff);
+            rasterizeLineYHelper(buffer, p1, p0, horRes, verRes, SSAA_ON, SSAA_SCALE);
     }
 }
 

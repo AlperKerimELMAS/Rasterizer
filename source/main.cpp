@@ -9,8 +9,8 @@
 #include "clipping_culling.h"
 #include "rasterize.h"
 
-const bool SUPERSAMPLING_ON = true;
-const int SUPERSAMPLINGcoeff = 4;
+const bool SSAA_ON = false;
+const int SSAA_SCALE = 4;
 
 int main(int argc, char *argv[])
 {
@@ -27,10 +27,10 @@ int main(int argc, char *argv[])
 
     for (Camera &cam : mainScene.cameras)
     {
-        if (SUPERSAMPLING_ON)
+        if (SSAA_ON)
         {
-            cam.verRes *= SUPERSAMPLINGcoeff;
-            cam.horRes *= SUPERSAMPLINGcoeff;
+            cam.verRes *= SSAA_SCALE;
+            cam.horRes *= SSAA_SCALE;
         }
 
         Matrix4 cameraTf = getCameraTfM4(cam);
@@ -121,7 +121,7 @@ int main(int argc, char *argv[])
                             PixelVP bVp = cvvToViewport(cam, b.pos);
                             aVp.color = a.color;
                             bVp.color = b.color;
-                            rasterizeLine(buffer, aVp, bVp, cam.horRes, cam.verRes, SUPERSAMPLING_ON, SUPERSAMPLINGcoeff);
+                            rasterizeLine(buffer, aVp, bVp, cam.horRes, cam.verRes, SSAA_ON, SSAA_SCALE);
                         }
                     }
                 }
@@ -141,21 +141,21 @@ int main(int argc, char *argv[])
                 }
             }
         }
-        if (SUPERSAMPLING_ON)
+        if (SSAA_ON)
         {
-            int originalHorRes = cam.horRes / SUPERSAMPLINGcoeff;
-            int originalVerRes = cam.verRes / SUPERSAMPLINGcoeff;
+            int originalHorRes = cam.horRes / SSAA_SCALE;
+            int originalVerRes = cam.verRes / SSAA_SCALE;
             std::vector<DepthBuffer> originalBuffer(originalHorRes * originalVerRes);
-            double ssDivide = 1.0 / (SUPERSAMPLINGcoeff * SUPERSAMPLINGcoeff);
+            double ssDivide = 1.0 / (SSAA_SCALE * SSAA_SCALE);
             for (int y = 0; y < originalVerRes; y++)
             {
                 for (int x = 0; x < originalHorRes; x++)
                 {
                     DepthBuffer avg{};
-                    int notOrgIndex = SUPERSAMPLINGcoeff * (y * cam.horRes + x);
+                    int notOrgIndex = SSAA_SCALE * (y * cam.horRes + x);
 
-                    for (int j = 0; j < SUPERSAMPLINGcoeff; j++)
-                        for (int k = 0; k < SUPERSAMPLINGcoeff; k++)
+                    for (int j = 0; j < SSAA_SCALE; j++)
+                        for (int k = 0; k < SSAA_SCALE; k++)
                             avg = bufferAdd(avg, buffer[notOrgIndex + j * cam.horRes + k]);
 
                     originalBuffer[y * originalHorRes + x] = bufferScale(avg, ssDivide);
@@ -173,8 +173,8 @@ int main(int argc, char *argv[])
     std::cout << std::fixed << std::setprecision(3);
     std::cout << "--------------------\n";
     std::cout << "Number of output(s): " << mainScene.cameras.size() << '\n';
-    if (SUPERSAMPLING_ON)
-        std::cout << "SuperSampling Anti-Aliasing (SSAA): " << (SUPERSAMPLINGcoeff * SUPERSAMPLINGcoeff) << "x\n";
+    if (SSAA_ON)
+        std::cout << "SuperSampling Anti-Aliasing (SSAA): " << (SSAA_SCALE * SSAA_SCALE) << "x\n";
     else
         std::cout << "SuperSampling Anti-Aliasing (SSAA): OFF\n";
 
