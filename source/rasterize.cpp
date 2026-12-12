@@ -1,6 +1,7 @@
 #include "rasterize.h"
 #include <vector>
 #include <cmath>
+#include <algorithm>
 #include "scene.h"
 
 void updateBuffer(std::vector<DepthBuffer> &buffer, int x, int y, const RGB &color, double depth, int horRes, int verRes)
