@@ -13,9 +13,9 @@ void gammaCorrection(std::vector<DepthBuffer> &buffer)
     double gCorrectCoeff = 0.45454545454;
     for (DepthBuffer &bf : buffer)
     {
-        bf.color.red = std::round(std::pow(std::clamp(bf.color.red, 0.0, 255.0) / 255.0, gCorrectCoeff) * 255);
-        bf.color.green = std::round(std::pow(std::clamp(bf.color.green, 0.0, 255.0) / 255.0, gCorrectCoeff) * 255);
-        bf.color.blue = std::round(std::pow(std::clamp(bf.color.blue, 0.0, 255.0) / 255.0, gCorrectCoeff) * 255);
+        bf.color.red = std::pow(std::clamp(bf.color.red, 0.0, 255.0) / 255.0, gCorrectCoeff) * 255;
+        bf.color.green = std::pow(std::clamp(bf.color.green, 0.0, 255.0) / 255.0, gCorrectCoeff) * 255;
+        bf.color.blue = std::pow(std::clamp(bf.color.blue, 0.0, 255.0) / 255.0, gCorrectCoeff) * 255;
     }
 }
 
@@ -23,9 +23,9 @@ void valueCorrection(std::vector<DepthBuffer> &buffer)
 {
     for (DepthBuffer &bf : buffer)
     {
-        bf.color.red = std::round(std::clamp(bf.color.red, 0.0, 255.0));
-        bf.color.green = std::round(std::clamp(bf.color.green, 0.0, 255.0));
-        bf.color.blue = std::round(std::clamp(bf.color.blue, 0.0, 255.0));
+        bf.color.red = std::clamp(bf.color.red, 0.0, 255.0);
+        bf.color.green = std::clamp(bf.color.green, 0.0, 255.0);
+        bf.color.blue = std::clamp(bf.color.blue, 0.0, 255.0);
     }
 }
 
